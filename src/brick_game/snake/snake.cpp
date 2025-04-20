@@ -14,45 +14,62 @@ SnakeData::~SnakeData(){
 }
 
 void SnakeData::userInput(UserAction_t action, bool hold) {
-    int startFlag = start(action);
-    if(action == Pause) GameInfo.pause = !GameInfo.pause;
-    if(action == Terminate) game_over();
+    if (action == Terminate || GameInfo.score >= 196) {
+        game_over();
+        return;
+    }
+
+    if (action == Start) {
+        if (start(action)) {
+            spawn();  // только один раз при старте
+        }
+        return;
+    }
+
+    if (action == Pause) {
+        GameInfo.pause = !GameInfo.pause;
+    }
 
     if (!GameInfo.pause) {
-        if(startFlag) spawn();
+        // Обновляем направление
+        if (action == UserAction_t::Up && dir != DOWN) dir = UP;
+        else if (action == UserAction_t::Down && dir != UP) dir = DOWN;
+        else if (action == UserAction_t::Left && dir != RIGHT) dir = LEFT;
+        else if (action == UserAction_t::Right && dir != LEFT) dir = RIGHT;
 
-        // Обновляем направление с проверкой на "разворот"
-        if(action == UserAction_t::Up && dir != DOWN) dir = UP;
-        else if(action == UserAction_t::Down && dir != UP) dir = DOWN;
-        else if(action == UserAction_t::Left && dir != RIGHT) dir = LEFT;
-        else if(action == UserAction_t::Right && dir != LEFT) dir = RIGHT;
-
-        if(moving()) {
-            if(attaching()) {
-                game_over();
-            } else {
-                spawn();
+        if (moving()) {
+            game_over();
+        } else {
+            if (attaching()) {
+                spawn();  // спавн еды — только если съели
             }
         }
     }
 }
 
+
 int SnakeData::moving() {
     SnakeSegment head = snake[0];
     SnakeSegment new_head = head;
     
-    switch (dir) {  // Используем сохранённое направление
+    switch (dir) {
         case UP:    new_head.y--; break;
         case DOWN:  new_head.y++; break;
         case LEFT:  new_head.x--; break;
         case RIGHT: new_head.x++; break;
     }
 
-    // Проверка коллизий ДО перемещения
+    // Проверка коллизий
     if (new_head.x < 0 || new_head.x >= WIDTH || 
-        new_head.y < 0 || new_head.y >= HEIGHT ||
-        GameInfo.field[new_head.y][new_head.x] == 1) {
-        return 1;  // Коллизия
+        new_head.y < 0 || new_head.y >= HEIGHT) {
+        return 1;  // Выход за границы
+    }
+
+    // Проверка на укус себя (новая голова совпадает с любым сегментом змеи)
+    for (const auto& segment : snake) {
+        if (segment.x == new_head.x && segment.y == new_head.y) {
+            return 1;  // Укусили себя
+        }
     }
 
     // Добавляем новую голову
@@ -75,7 +92,10 @@ int SnakeData::attaching() {
     } else {
         // Еда съедена - змея растёт
         GameInfo.score++;
-        return 0;
+        if (GameInfo.score % 5 == 0 && GameInfo.level < 10) {
+            GameInfo.level++;
+        }
+        return 1;  // Возвращаем 1, чтобы вызвать spawn()
     }
 }
 
@@ -99,14 +119,10 @@ GameInfo_t SnakeData::updateCurrentState(){
 }
 
 int SnakeData::start(UserAction_t action){
-    double minInterval = 0.001; // Минимальное время между движениями
-    double maxInterval = 0.01;  // Максимальное время между движениями
     if(action == Start){
         reset_data();
         GameInfo.pause = OFF;
         
-        last_time = clock();
-        interval = maxInterval - (GameInfo.speed - 1.0) * (maxInterval - minInterval) / 9.0;
         return 1;
     }
     return 0;
@@ -115,6 +131,9 @@ int SnakeData::start(UserAction_t action){
 void SnakeData::game_over(){
     delete_field();
     //update_high_score(GameInfo.high_score); 
+    field_init();
+    reset_data();
+    
 }
 
 
@@ -180,11 +199,17 @@ void SnakeData::reset_data(){
     dir = Direction::RIGHT;
 }
 
-void SnakeData::delete_field(){
-    for (int i = 0; i < HEIGHT; i++) {
-        delete GameInfo.field[i]; // Освобождаем память для каждой строки
+void SnakeData::delete_field() {
+    if (GameInfo.field) {
+        for (int i = 0; i < HEIGHT; i++) {
+            if (GameInfo.field[i]) {
+                delete[] GameInfo.field[i];
+                GameInfo.field[i] = nullptr;
+            }
+        }
+        delete[] GameInfo.field;
+        GameInfo.field = nullptr;
     }
-    delete GameInfo.field; // Освобождаем основной массив
 }
 
 }

@@ -20,7 +20,8 @@ typedef enum {
     Right,
     Up,
     Down,
-    Action
+    Action,
+    None
 } UserAction_t;
 
 typedef struct {
@@ -44,10 +45,6 @@ class SnakeData{
     enum Direction { UP, DOWN, LEFT, RIGHT } dir;
     int food_x, food_y;
 
-    double interval;
-    time_t last_time;
-    time_t current_time;
-
 
 public:
 
@@ -60,6 +57,16 @@ public:
 
     GameInfo_t updateCurrentState();
 
+    double getIntervalForLevel(int level, bool accelerated = false) {
+        double base = 500.0; // базовая задержка в миллисекундах для 1 уровня
+        double min = 100.0;   // минимальная задержка на 10 уровне
+        double step = (base - min) / 9.0;
+        double interval = base - (level - 1) * step;
+    
+        if (accelerated) interval = min;  // если ускорение, то всегда как 10 уровень
+    
+        return interval;
+    }
     int start(UserAction_t action);
     void game_over();
 
@@ -71,6 +78,8 @@ private:
     void spawn();
     int moving();
     int attaching();
+
+
 };
 
 
