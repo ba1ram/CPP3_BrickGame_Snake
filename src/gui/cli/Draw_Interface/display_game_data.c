@@ -52,7 +52,6 @@ void display_game_data(GameInfo_t GameInfo){
 
     display_field(&GameInfo.field);
     display_next(&GameInfo.next);
-
     
     mvprintw(5, 25, "%c", ' ');
     mvprintw(5, 26, "%c", ' ');

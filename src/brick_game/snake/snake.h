@@ -1,6 +1,10 @@
 #pragma once
 #include <stdlib.h>
+#include <time.h>
+#include <vector>
+#include <iostream>
 
+namespace s21{
 #define ON 1
 #define OFF 0
 
@@ -29,47 +33,45 @@ typedef struct {
     int pause;
 } GameInfo_t;
 
+struct SnakeSegment {
+    int x, y;  // Координаты сегмента
+};
+
 
 class SnakeData{
     GameInfo_t GameInfo;
+    std::vector<SnakeSegment> snake; 
+    enum Direction { UP, DOWN, LEFT, RIGHT } dir;
+    int food_x, food_y;
+
+    double interval;
+    time_t last_time;
+    time_t current_time;
+
 
 public:
 
-    SnakeData(){
-        field_init();
-        GameInfo.score = 0;
-        write_high_score();
-        GameInfo.level = 1;
-        GameInfo.speed = 1;
-        GameInfo.pause = ON;
-    }
+    SnakeData();
+
+    ~SnakeData();
 
 
     void userInput(UserAction_t action, bool hold);
 
     GameInfo_t updateCurrentState();
 
+    int start(UserAction_t action);
+    void game_over();
 
 private:
-    int field_init() {
-        try {
-            GameInfo.field = new int*[HEIGHT];
-            for (int i = 0; i < HEIGHT; i++) {
-                GameInfo.field[i] = new int[WIDTH](); // Инициализация нулями
-            }
-            return 0;
-        } catch (...) {
-            // Освобождаем память при исключении
-            if (GameInfo.field) {
-                for (int i = 0; i < HEIGHT && GameInfo.field[i]; i++) {
-                    delete[] GameInfo.field[i];
-                }
-                delete[] GameInfo.field;
-                GameInfo.field = nullptr;
-            }
-            return 1;
-        }
-    }
-
-
+    int field_init();
+    int nextField_init();
+    void reset_data();
+    void delete_field();
+    void spawn();
+    int moving();
+    int attaching();
 };
+
+
+}
