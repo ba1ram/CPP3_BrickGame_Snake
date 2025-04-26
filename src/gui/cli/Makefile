@@ -6,7 +6,7 @@ CXXFLAGS := -Wall -Wextra -Werror -std=c++20
 LDFLAGS := -lncursesw
 
 # Пути к библиотекам
-#TETRIS_PATH := ../../brick_game/tetris/source_code/
+TETRIS_PATH := ../../brick_game/tetris/source_code/
 SNAKE_PATH := ../../brick_game/snake/  # Укажите правильный путь
 INCLUDES := -I$(TETRIS_PATH) -I$(SNAKE_PATH)
 

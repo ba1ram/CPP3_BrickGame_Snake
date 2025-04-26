@@ -78,8 +78,8 @@ private:
     void spawn();
     int moving();
     int attaching();
-
-
+    void write_high_score();
+    void update_high_score();
 };
 
 

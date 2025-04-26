@@ -1,6 +1,11 @@
 #ifndef TETRIS
 #define TETRIS
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+
 #include "GameInfoData/game_info_data.h"
 #include <stdbool.h>
 #include <time.h>
@@ -34,5 +39,9 @@ void game_state_remove();
 void high_score_save();
 void update_interval(int speed);
 
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

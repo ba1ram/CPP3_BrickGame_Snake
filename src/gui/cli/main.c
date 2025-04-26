@@ -1,33 +1,33 @@
 #include <pthread.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include <unistd.h>  // Для функции sleep
+#include <unistd.h>
 #include "interface.h"
-// #include "../../brick_game/tetris/source_code/tetris.h"
+
+#include "../../brick_game/tetris/source_code/tetris.h"
 #include "../../brick_game/snake/snake.h"
 #include <cstring>
 #include <chrono>
-#include <locale.h> // Для поддержки Unicode
+#include <locale.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+void run_tetris() {
+    game_state_init();
+    bool keyHold = 0;
+    while(true) {
+        GameInfo_t state = updateCurrentState();
+        draw_interface(state);
+        UserAction_t input = entered_key(&keyHold);
+        userInput(input, keyHold);
+        napms(10);
+    }
+    game_state_remove();
+}
 
-
-
-// void tetris(){
-//     game_state_init();
-//     bool keyHold = 0;
-//     while(true){
-//         draw_interface(updateCurrentState());
-//         userInput(entered_key(&keyHold), keyHold);
-//         napms(10);
-//     }
-//     game_state_remove();
-// }
-
-void snake() {
+void run_snake() {
     s21::SnakeData snake;
     bool keyHold = 0;
 
@@ -45,20 +45,16 @@ void snake() {
 
         UserAction_t input = entered_key(&keyHold);
 
-        // --- Немедленно обрабатываем действия, не связанные с движением ---
         if (input == Start || input == Pause || input == Terminate) {
             snake.userInput(static_cast<s21::UserAction_t>(input), keyHold);
         }
 
-        // --- Движение обрабатываем по таймеру ---
         double interval = snake.getIntervalForLevel(snake_state.level, input == Action && keyHold);
         if (elapsed >= interval && !snake_state.pause) {
-            // None — просто тик, без нового направления
             snake.userInput(s21::UserAction_t::None, keyHold);
             last_move_time = now;
         }
 
-        // --- Обновляем направление, если была нажата стрелка ---
         if (input == Left || input == Right || input == Up || input == Down) {
             snake.userInput(static_cast<s21::UserAction_t>(input), keyHold);
         }
@@ -67,31 +63,38 @@ void snake() {
     }
 }
 
-
-
-int main(){
+int main() {
     srand(time(NULL));
     setlocale(LC_ALL, "");
 
     initscr();
-    curs_set(0); // Скрываем курсор
-    noecho(); // Отключаем ввод символов в терминал
-    cbreak(); // Включаем мгновенное чтение с клавиатуры
+    curs_set(0);
+    noecho();
+    cbreak();
     keypad(stdscr, TRUE);
-    nodelay(stdscr, TRUE); // Ввод без блокировки
+    nodelay(stdscr, TRUE);
 
-    //tetris();
-    snake();
-
+    // Выбор игры
+    printw("Выберите игру:\n1 - Тетрис\n2 - Змейка\n");
+    refresh();
+    
+    int choice = getch();
+    while (choice != '1' && choice != '2') {
+        choice = getch();
+    }
+    
+    clear();
+    
+    if (choice == '1') {
+        run_tetris();
+    } else {
+        run_snake();
+    }
 
     endwin();
-
     return 0;
 }
-
 
 #ifdef __cplusplus
 }
 #endif
-
-
