@@ -43,10 +43,9 @@ class SnakeData{
     GameInfo_t GameInfo;
     std::vector<SnakeSegment> snake; 
     enum Direction { UP, DOWN, LEFT, RIGHT } dir;
-    int food_x, food_y;
-
-
+    
 public:
+    int food_x, food_y;
 
     SnakeData();
 
@@ -69,6 +68,13 @@ public:
     }
     int start(UserAction_t action);
     void game_over();
+
+
+    void clearFieldCell(int x, int y) {
+        if (x >= 0 && x < HEIGHT && y >= 0 && y < WIDTH) {
+            GameInfo.field[x][y] = 0;
+        }
+    }
 
 private:
     int field_init();
