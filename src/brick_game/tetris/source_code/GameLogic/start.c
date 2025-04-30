@@ -1,23 +1,23 @@
-#include "../tetris.h"
-#include <time.h>
-#include <stdlib.h>
-#include <stdio.h>
 #include <ncurses.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 
-int start(UserAction_t action){
-    int runGame_F = 0;
-    
-    if(action == Start){
-        game_state_remove();
-        game_state_init();
-        set_pause(0);
+#include "../tetris.h"
 
-        last_time = clock();
-        update_interval(get_speed());
+int start(UserAction_t action) {
+  int runGame_F = 0;
 
-        
-        runGame_F = 1;
-    }
+  if (action == Start) {
+    game_state_remove();
+    game_state_init();
+    set_pause(0);
 
-    return runGame_F;
+    last_time = clock();
+    update_interval(get_speed());
+
+    runGame_F = 1;
+  }
+
+  return runGame_F;
 }
